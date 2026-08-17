@@ -370,7 +370,7 @@ body.ink-saver .brand-logo{background:#fff!important;border-color:#bbb!important
 </div>
 <script>
 (function(){
-  var CODE='REINA2026';
+  var CODE='MAXMONEY6';
   function unlock(){document.getElementById('reina-gate').style.display='none';}
   var _p=new URLSearchParams(location.search);
   if((_p.get('k')||'').toUpperCase()===CODE){localStorage.setItem('reina-v1','ok');history.replaceState(null,'',location.pathname);}
@@ -384,17 +384,6 @@ body.ink-saver .brand-logo{background:#fff!important;border-color:#bbb!important
 })();
 </script>
 
-<div id="install-bar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9998;background:linear-gradient(135deg,#6b4c00,#b8860b,#d4af37,#b8860b,#6b4c00);border-top:1px solid rgba(255,220,80,.3)">
-  <button onclick="doInstall()" style="display:block;width:100%;background:none;border:none;color:#000;font-family:Georgia,serif;font-size:12px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;padding:16px 20px;cursor:pointer;min-height:56px">&#128081; PUT LA REINA ON YOUR PHONE</button>
-</div>
-<div id="ios-overlay" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9998;background:rgba(2,2,2,.97);border-top:1px solid rgba(212,175,55,.25);padding:28px 24px 52px;box-sizing:border-box">
-  <button onclick="dismissIos()" style="position:absolute;top:14px;right:18px;background:none;border:none;color:rgba(212,175,55,.5);font-size:20px;cursor:pointer;line-height:1">&#10005;</button>
-  <p style="color:rgba(212,175,55,.5);font-family:Georgia,serif;font-size:9px;letter-spacing:.35em;text-transform:uppercase;text-align:center;margin:0 0 16px">SAVE TO YOUR PHONE</p>
-  <p style="color:#d4af37;font-family:Georgia,serif;font-size:1rem;font-weight:bold;text-align:center;margin:0 0 10px;letter-spacing:.05em">TAP THE SHARE BUTTON BELOW</p>
-  <p style="text-align:center;font-size:2rem;margin:0 0 10px;display:block;animation:ba 1s ease-in-out infinite">&#8595;</p>
-  <p style="color:rgba(212,175,55,.7);font-family:Georgia,serif;font-size:.85rem;text-align:center;margin:0">THEN TAP: <strong style="color:#f5d060">ADD TO HOME SCREEN</strong></p>
-</div>
-<style>@keyframes ba{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}</style>
 <div id="stripe"></div>
 <nav id="nav">
   <div class="nav-inner">
@@ -426,9 +415,9 @@ body.ink-saver .brand-logo{background:#fff!important;border-color:#bbb!important
   <div class="footer-stripe"></div>
   <div class="footer-inner">
     <img class="footer-logo" id="footer-logo" alt="LA REINA DE LA CASA">
-    
     <span class="footer-tag">Tu casa, tu reino</span>
   </div>
+  <p style="text-align:center;font-family:Georgia,serif;font-size:8px;letter-spacing:.28em;text-transform:uppercase;color:rgba(90,70,10,.45);margin-top:8px;line-height:1.8">© 2026 La Reina de la Casa · MAXMONEYSIX &nbsp;·&nbsp; Licensed to one user &nbsp;·&nbsp; Unauthorized redistribution prohibited</p>
 </footer>
 
 <script>
@@ -492,11 +481,27 @@ function go(section,dateStr){
 // ═══════════════════════════════════════════════════════════════════════════
 function portadaHTML(){
   const items=[['calendario','Calendario Mensual'],['semanal','Vista Semanal'],['diario','Planificador Diario'],['habitos','Rastreador de Hábitos'],['presupuesto','Rastreador de Presupuesto'],['notas','Notas'],['metas','Metas']];
+  const ownerName=lsGet('wz-name','')||'';
+  const installed=localStorage.getItem('inst-ok')==='1'||window.navigator.standalone===true;
   return`<div class="portada">
   <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
   <img id="portada-title" src="${LOGO_SRC}" alt="LA REINA DE LA CASA — Daily Interactive Planner" class="brand-logo" width="1254" height="1254">
   <h1 class="sr-only">LA REINA DE LA CASA — Daily Interactive Planner</h1>
   <div class="gold-rule"></div>
+  <div style="width:100%;max-width:320px;margin:0 auto 20px;text-align:center">
+    <p style="font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:rgba(130,100,15,.55);margin:0 0 8px">¿Cómo te llamas? · Your name</p>
+    <input id="owner-name-inp"
+      type="text"
+      autocomplete="given-name"
+      autocorrect="off"
+      spellcheck="false"
+      placeholder="Tu nombre / Your name"
+      value="${ownerName}"
+      onclick="event.stopPropagation()"
+      ontouchstart="event.stopPropagation()"
+      oninput="saveName(this.value)"
+      style="width:100%;box-sizing:border-box;background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.25);border-radius:3px;color:#f5d060;font-family:Georgia,serif;font-size:18px;letter-spacing:.08em;padding:12px 16px;text-align:center;outline:none;-webkit-user-select:text;user-select:text">
+  </div>
   <p class="tagline">Tu casa, tu reino</p>
   <div class="year-row"><div class="yr-line yr-line-l"></div><span class="yr-text gt">2026</span><div class="yr-line yr-line-r"></div></div>
   <div class="toc">
@@ -504,6 +509,14 @@ function portadaHTML(){
     ${items.map(([s,l],i)=>`<button class="toc-btn" onclick="go('${s}')"><span class="toc-num">${pad(i+1)}</span><span class="toc-dots"></span><span class="toc-lbl">${l}</span></button>`).join('')}
   </div>
   <div style="text-align:center;margin:28px 0 8px"><img src="${STAYBLESSED_SRC}" alt="Stay Blessed" style="width:180px;height:auto;opacity:.92;display:inline-block"></div>
+  ${installed?'':`<div id="save-wrap" style="margin:24px auto 8px;width:100%;max-width:320px">
+    <button id="save-btn" onclick="saveToPhone(event)" ontouchstart="event.stopPropagation()" style="display:block;width:100%;min-height:56px;background:linear-gradient(135deg,#6b4c00,#b8860b,#d4af37,#b8860b,#6b4c00);border:none;color:#000;font-family:Georgia,serif;font-size:13px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;border-radius:3px;box-shadow:0 4px 24px rgba(212,175,55,.25)">👑 GUARDAR EN TU TELÉFONO</button>
+    <div id="ios-steps" hidden style="margin-top:14px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.18);border-radius:3px;padding:16px;text-align:center">
+      <p style="color:#f5d060;font-family:Georgia,serif;font-size:13px;margin:0 0 8px;font-weight:bold">Tap the Share button below ↓</p>
+      <p style="color:rgba(212,175,55,.7);font-family:Georgia,serif;font-size:12px;margin:0 0 4px">Then tap <strong style="color:#f5d060">"Add to Home Screen"</strong></p>
+      <p style="color:rgba(212,175,55,.4);font-family:Georgia,serif;font-size:10px;margin:0">Luego toca "Agregar a inicio"</p>
+    </div>
+  </div>`}
   <div class="bottom-mark"><div class="bm-line"></div><p class="bm-text">Por LA REINA DE LA CASA</p></div>
 </div>`;
 }
@@ -2766,6 +2779,12 @@ go=function(section,dateStr){
 // ════════════════════════════════════════════════════════════════════════════
 var _wzLang='es';
 function wzInit(){
+  // ?reset=1 in URL forces wizard to show again (for testing or name change)
+  if(new URLSearchParams(location.search).get('reset')==='1'){
+    localStorage.removeItem('wz-done');
+    localStorage.removeItem('wz-name');
+    history.replaceState(null,'',location.pathname+(location.search.replace(/[?&]reset=1/,'')||''));
+  }
   if(lsGet('wz-done',false))return;
   var el=document.getElementById('wizard');
   if(el)el.style.display='flex';
@@ -2795,6 +2814,43 @@ function wzGo(){
   }
   updateNavLang();
   go(S.section);
+}
+function wzReset(){
+  localStorage.removeItem('wz-done');
+  var el=document.getElementById('wizard');
+  if(el){el.style.opacity='1';el.style.display='flex';}
+  var nm=document.getElementById('wz-name');
+  if(nm){nm.value=lsGet('wz-name','')||'';setTimeout(function(){nm.focus();},100);}
+}
+function saveName(val){
+  lsSave('wz-name',val.trim());
+  var wn=document.getElementById('wz-name');
+  if(wn)wn.value=val;
+}
+function saveToPhone(e){
+  e.stopPropagation();
+  var isIOS=/iP(hone|ad|od)/i.test(navigator.userAgent);
+  if(isIOS){
+    var btn=document.getElementById('save-btn');
+    var steps=document.getElementById('ios-steps');
+    if(btn)btn.style.display='none';
+    if(steps)steps.hidden=false;
+    return;
+  }
+  if(window._dp){
+    window._dp.prompt();
+    window._dp.userChoice.then(function(r){
+      if(r.outcome==='accepted'){
+        localStorage.setItem('inst-ok','1');
+        var wrap=document.getElementById('save-wrap');
+        if(wrap)wrap.style.display='none';
+      }
+      window._dp=null;
+    });
+  } else {
+    var btn=document.getElementById('save-btn');
+    if(btn){btn.textContent='Abre en Chrome para instalar';setTimeout(function(){btn.textContent='👑 GUARDAR EN TU TELÉFONO';},3000);}
+  }
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -3246,7 +3302,7 @@ document.addEventListener('DOMContentLoaded',function(){init();updateNavLang();w
 </div>
 
 <!-- ── FIRST-RUN WIZARD ─────────────────────────────────────────────────── -->
-<div id="wizard" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:99999;align-items:center;justify-content:center">
+<div id="wizard" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:99999;align-items:center;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()">
   <div style="background:#07050a;border:1px solid rgba(212,175,55,.28);max-width:400px;width:90%;padding:32px 28px">
     <div class="gold-rule-full"></div>
     <div style="text-align:center;padding:18px 0 22px">
@@ -3254,7 +3310,7 @@ document.addEventListener('DOMContentLoaded',function(){init();updateNavLang();w
       <h2 class="gt-prem" style="font-size:1.6rem;margin:0 0 8px">LA REINA DE LA CASA</h2>
       <p style="font-size:11px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin:0">Tu planificador de poder personal</p>
     </div>
-    <input id="wz-name" placeholder="Tu nombre / Your name" style="display:block;width:100%;box-sizing:border-box;font-size:16px;padding:11px 14px;background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--text);font-family:Georgia,serif;border-radius:2px;margin-bottom:14px">
+    <input id="wz-name" placeholder="Tu nombre / Your name" autocomplete="given-name" autocorrect="off" spellcheck="false" onclick="event.stopPropagation()" ontouchstart="event.stopPropagation()" style="display:block;width:100%;box-sizing:border-box;font-size:16px;padding:11px 14px;background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--text);font-family:Georgia,serif;border-radius:2px;margin-bottom:14px;-webkit-user-select:text;user-select:text">
     <div style="display:flex;gap:8px;margin-bottom:18px">
       <button id="wz-es" onclick="wzPick('es')" style="flex:1;min-height:44px;font-size:13px;letter-spacing:.08em;font-family:Georgia,serif;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;border-radius:2px;transition:all .15s;padding:0 8px">Español</button>
       <button id="wz-en" onclick="wzPick('en')" style="flex:1;min-height:44px;font-size:13px;letter-spacing:.08em;font-family:Georgia,serif;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;border-radius:2px;transition:all .15s;padding:0 8px">English</button>
@@ -3269,7 +3325,7 @@ if(typeof init === 'function') init();
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 var _dp=null;
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_dp=e;if(!localStorage.getItem('inst-ok')){document.getElementById('install-bar').style.display='block';}});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_dp=e;document.getElementById('install-bar').style.display='block';});
 window.doInstall=function(){if(!_dp)return;_dp.prompt();_dp.userChoice.then(function(r){if(r.outcome==='accepted')localStorage.setItem('inst-ok','1');document.getElementById('install-bar').style.display='none';_dp=null;});};
 window.addEventListener('appinstalled',function(){document.getElementById('install-bar').style.display='none';localStorage.setItem('inst-ok','1');});
 (function(){
