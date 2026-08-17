@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LA REINA — Funnel Command Center</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<style>
+  :root{
+    --bg:#0a0906; --panel:#15110b; --panel2:#1c150c;
+    --gold:#d4af37; --gold2:#f2d27a; --gold3:#9a7426;
+    --text:#efe6d3; --muted:#a2937a; --line:rgba(212,175,55,.22);
+    --good:#6fd08a; --warn:#e0a23a; --bad:#d95c5c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);
+    font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(212,175,55,.09),transparent 60%)}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:20px 20px 60px}
+  h1,h2,h3{font-family:Georgia,'Palatino Linotype','Times New Roman',serif}
+  .gold-text{background:linear-gradient(180deg,#f7e08a,#d4af37 55%,#a8802b);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ---------- HEADER ---------- */
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+  header .crown{font-size:30px}
+  h1{font-size:clamp(20px,3.4vw,28px);letter-spacing:.1em;flex:1;min-width:220px}
+  .live{display:flex;align-items:center;gap:7px;background:rgba(212,175,55,.08);
+    border:1px solid var(--line);color:var(--gold2);font-size:12px;font-weight:700;
+    padding:7px 14px;border-radius:999px;letter-spacing:.08em}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--good);
+    animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+
+  /* ---------- KPI CARDS ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+  .kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px;transition:border-color .2s}
+  .kpi:hover{border-color:rgba(212,175,55,.45)}
+  .kpi .label{color:var(--muted);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase}
+  .kpi .val{font-family:Georgia,serif;font-size:clamp(24px,3.4vw,32px);color:var(--gold2);margin-top:4px}
+  .kpi .val small{font-size:14px;color:var(--muted)}
+
+  /* ---------- FUNNEL ---------- */
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+  .panel h2{font-size:16px;letter-spacing:.07em;color:var(--gold2);margin-bottom:14px;
+    display:flex;align-items:center;gap:8px}
+  .fstep{display:grid;grid-template-columns:170px 1fr 90px;gap:12px;align-items:center;
+    padding:9px 0}
+  .fstep .name{font-size:13.5px;color:var(--text);text-align:right}
+  .fstep .name span{display:block;color:var(--muted);font-size:11px}
+  .fbar{height:26px;background:#0c0a06;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .fbar i{display:block;height:100%;background:linear-gradient(90deg,#b08a22,#f2d27a 80%);
+    border-radius:8px;transition:width .5s ease;min-width:2px}
+  .fstep .pct{font-size:14px;color:var(--gold2);font-weight:700;text-align:left;font-family:Georgia,serif}
+  .conv{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:12px;
+    border-top:1px dashed var(--line)}
+  .conv .c{font-size:12px;color:var(--muted);background:rgba(212,175,55,.06);
+    padding:6px 12px;border-radius:999px}
+  .conv .c b{color:var(--gold2)}
+  .conv .c .down b{color:var(--warn)}
+
+  /* ---------- TWO COLUMN ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+  @media(max-width:820px){.cols{grid-template-columns:1fr}.fstep{grid-template-columns:110px 1fr 70px}}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{color:var(--muted);text-align:left;font-weight:600;font-size:11.5px;
+    letter-spacing:.07em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:8px 10px;border-bottom:1px solid rgba(212,175,55,.08)}
+  tr:hover td{background:rgba(212,175,55,.05)}
+  .mini-bar{height:8px;background:#0c0a06;border-radius:6px;overflow:hidden;min-width:70px}
+  .mini-bar i{display:block;height:100%;background:linear-gradient(90deg,#b08a22,#f2d27a);border-radius:6px}
+  .num{font-family:Georgia,serif;color:var(--gold2)}
+
+  .hours{display:flex;align-items:flex-end;gap:3px;height:110px;padding:8px 4px 0}
+  .hours .h{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+  .hours .h .bar{width:70%;background:linear-gradient(180deg,#f2d27a,#9a7426);border-radius:4px 4px 0 0;min-height:2px}
+  .hours .h .bar.zero{background:rgba(212,175,55,.08)}
+  .hours .h .lbl{font-size:9px;color:var(--muted);margin-top:4px;transform:rotate(-45deg);white-space:nowrap}
+
+  /* ---------- ACTIONS ---------- */
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  button.act{background:linear-gradient(180deg,#f2d27a,#d4af37);color:#1a1206;border:none;
+    font-weight:800;font-size:13px;padding:11px 18px;border-radius:10px;cursor:pointer;
+    transition:transform .12s,box-shadow .12s;font-family:inherit}
+  button.act:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(212,175,55,.35)}
+  button.act.dark{background:transparent;border:1px solid var(--line);color:var(--gold2);font-weight:600}
+  button.act.danger{background:transparent;border:1px solid rgba(217,92,92,.5);color:var(--bad);font-weight:600}
+  select,input[type=number],input[type=text],textarea{background:#0c0a06;border:1px solid var(--line);
+    color:var(--text);border-radius:8px;padding:9px 12px;font-size:13px;font-family:inherit}
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  textarea{width:100%;min-height:80px;margin-top:8px}
+  .hint{color:var(--muted);font-size:12px;margin-top:6px}
+  .sale-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .sale-row select{min-width:120px}
+
+  /* ---------- LOG ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .chip{font-size:11.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+    color:var(--muted);cursor:pointer;background:transparent;font-family:inherit}
+  .chip.on{background:rgba(212,175,55,.14);border-color:var(--gold);color:var(--gold2);font-weight:700}
+  .logtable{max-height:380px;overflow-y:auto}
+  .evtype{display:inline-block;font-size:10.5px;padding:3px 8px;border-radius:6px;
+    background:rgba(212,175,55,.10);color:var(--gold2);font-family:Menlo,Consolas,monospace}
+  .evtype.sale{background:rgba(111,208,138,.12);color:var(--good)}
+  .evtype.err{background:rgba(217,92,92,.14);color:var(--bad)}
+  .evtype.gum{background:rgba(242,210,122,.14);color:var(--gold2)}
+  .muted{color:var(--muted)}
+
+  .foot{color:var(--muted);font-size:11.5px;margin-top:24px;text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="crown">👑</span>
+    <h1 class="gold-text">FUNNEL COMMAND CENTER</h1>
+    <span class="live"><span class="dot"></span>LIVE · auto-refresh 3s</span>
+  </header>
+  <div class="sub">LA REINA DE LA CASA — every move of the funnel, recorded and saved locally. Last refresh: <span id="refreshTime">—</span></div>
+
+  <!-- KPI -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- FUNNEL -->
+  <div class="panel">
+    <h2>👑 THE FUNNEL — VIEW → SALE</h2>
+    <div id="funnel"></div>
+    <div class="conv" id="conversions"></div>
+  </div>
+
+  <!-- SOURCE + HOURS -->
+  <div class="cols">
+    <div class="panel">
+      <h2>📱 SOURCE BREAKDOWN</h2>
+      <div id="sources"></div>
+    </div>
+    <div class="panel">
+      <h2>⏰ ACTIVITY — LAST 24 HOURS</h2>
+      <div class="hours" id="hours"></div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="panel">
+    <h2>🎛️ COMMAND</h2>
+    <div class="sale-row">
+      <span class="hint">Record a sale:</span>
+      <select id="saleSource">
+        <option value="tiktok">TikTok</option>
+        <option value="instagram">Instagram</option>
+        <option value="x">X / Twitter</option>
+        <option value="facebook">Facebook</option>
+        <option value="youtube">YouTube</option>
+        <option value="pinterest">Pinterest</option>
+        <option value="linkedin">LinkedIn</option>
+        <option value="gumroad-video">Gumroad (video)</option>
+        <option value="direct">Direct / other</option>
+      </select>
+      <input type="number" id="saleAmount" placeholder="Amount $ (9.99)" step="0.01" min="0" style="width:130px">
+      <input type="text" id="saleNote" placeholder="Note (optional)" style="min-width:160px">
+      <button class="act" id="btnSale">+ Record Sale</button>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="act" id="btnExportCsv">⬇ Export CSV</button>
+      <button class="act" id="btnExportJson">⬇ Export JSON</button>
+      <button class="act dark" id="btnImport">⬆ Import JSON</button>
+      <button class="act danger" id="btnClear">🗑 Clear all data</button>
+    </div>
+    <div id="importBox" style="display:none">
+      <textarea id="importText" placeholder='Paste a JSON export here (array of events, or {"events":[...]} ). Events saved on another device can be pasted here to appear in this dashboard.'></textarea>
+      <button class="act" id="btnDoImport" style="margin-top:8px">Import into dashboard</button>
+    </div>
+  </div>
+
+  <!-- GUMROAD -->
+  <div class="panel">
+    <h2>💳 GUMROAD — PASTE SALES DATA</h2>
+    <p class="hint">Run <b>check-store.bat</b> in the gumroad folder (or call the API), copy its output, paste it here. The dashboard will read sales from JSON with a <code>sales</code> array (each with <code>price</code>/<code>amount</code>, <code>created_at</code>, <code>email</code>).</p>
+    <textarea id="gumroadText" placeholder='Paste API JSON here, e.g. {"success":true,"sales":[{...}]}'></textarea>
+    <button class="act" id="btnGumroad" style="margin-top:8px">Parse &amp; show sales</button>
+    <div id="gumroadTable" style="margin-top:12px"></div>
+  </div>
+
+  <!-- LOG -->
+  <div class="panel">
+    <h2>📜 EVENT LOG <span class="muted" style="font-size:12px">(latest 60)</span></h2>
+    <div class="chips" id="chips"></div>
+    <div class="logtable"><table id="log"><thead>
+      <tr><th>Time</th><th>Event</th><th>Source</th><th>Detail</th></tr>
+    </thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="foot">
+    LA REINA DE LA CASA · Funnel Command Center — 100% local &amp; lightweight, runs entirely in your browser.<br>
+    Funnel events are saved in <b>localStorage</b> of the browser that recorded them. Your own testing lives here instantly.
+    To see every visitor from every device, set <b>LR_CONFIG.endpoint</b> in <b>index.html</b> to a free analytics endpoint (Simple Analytics) — ask me, 2-minute setup.<br>
+    Sales can also be pulled from your Gumroad account with the local <b>check-store.bat</b>.
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   LA REINA DE LA CASA — Funnel Command Center
+   Reads every event the funnel page recorded and shows
+   per-section performance. 100% local, vanilla JS, no deps.
+   ============================================================ */
+(function(){
+  var KEY = 'lr_funnel_events', SKEY = 'lr_funnel_sales';
+  var events = [], sales = [];
+  var filter = 'all';
+  var LIVE_TYPES = ['funnel_view','video_play','video_complete','cta_click','cta_view',
+    'gumroad_out','sale','exit','page_error','funnel_session'];
+
+  function now(){ return Date.now(); }
+  function fmtTime(ts){
+    var d = new Date(ts);
+    return d.toLocaleDateString(undefined, {month:'short',day:'numeric'}) + ' ' +
+           d.toLocaleTimeString(undefined, {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+  function load(){
+    try { events = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ events = []; }
+    try { sales = JSON.parse(localStorage.getItem(SKEY) || '[]'); } catch(e){ sales = []; }
+  }
+  function saveSales(){
+    try { localStorage.setItem(SKEY, JSON.stringify(sales)); } catch(e){}
+  }
+  function pushEvent(ev){
+    events.push(ev);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(events.slice(-3000)));
+    } catch(e){}
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function distinctSids(typePred){
+    var s = {};
+    events.forEach(function(e){ if (typePred(e)) s[e.sid] = 1; });
+    return Object.keys(s).length;
+  }
+  function count(type){ return events.filter(function(e){ return e.t === type; }).length; }
+  function pct(a, b){ return b ? Math.round((a / b) * 100) : 0; }
+
+  /* ---------- render KPI ---------- */
+  function renderKpis(){
+    var views = count('funnel_view');
+    var engaged = distinctSids(function(e){
+      return ['scroll_50','scroll_75','scroll_100','video_play','video_progress_50',
+              'video_complete','cta_view'].indexOf(e.t) > -1;
+    });
+    var ctaClicks = count('cta_click');
+    var gumOut = count('gumroad_out');
+    var saleCount = sales.length;
+    var revenue = sales.reduce(function(s,x){ return s + (Number(x.amount) || 0); }, 0);
+    var cards = [
+      ['👁 Views', views],
+      ['✨ Engaged', engaged],
+      ['🛒 CTA Clicks', ctaClicks],
+      ['↗ Gumroad Clicks', gumOut],
+      ['👑 Sales', saleCount],
+      ['💰 Revenue', '$' + revenue.toFixed(2)]
+    ];
+    var el = document.getElementById('kpis');
+    el.innerHTML = cards.map(function(c){
+      return '<div class="kpi"><div class="label">' + c[0] + '</div><div class="val">' + c[1] + '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- funnel ---------- */
+  function renderFunnel(){
+    var views = count('funnel_view');
+    var engaged = distinctSids(function(e){
+      return ['scroll_50','scroll_75','scroll_100','video_play','video_progress_50',
+              'video_complete','cta_view'].indexOf(e.t) > -1;
+    });
+    var ctaClicks = count('cta_click');
+    var gumOut = count('gumroad_out');
+    var saleCount = sales.length;
+    var steps = [
+      { name:'Visitors landed', sub:'funnel_view', v: views },
+      { name:'Got engaged', sub:'scrolled / watched / saw CTA', v: engaged },
+      { name:'Clicked the gold button', sub:'cta_click', v: ctaClicks },
+      { name:'Left to Gumroad', sub:'gumroad_out', v: gumOut },
+      { name:'Bought 👑', sub:'sales recorded', v: saleCount }
+    ];
+    var max = Math.max(views, 1);
+    var el = document.getElementById('funnel');
+    el.innerHTML = steps.map(function(s){
+      var w = Math.max(2, Math.round((s.v / max) * 100));
+      return '<div class="fstep"><div class="name">' + s.name + '<span>' + s.sub + '</span></div>' +
+             '<div class="fbar"><i style="width:' + w + '%"></i></div>' +
+             '<div class="pct">' + s.v + '</div></div>';
+    }).join('');
+
+    var conv = [
+      { from:'Visitors', to:'Engaged', p: pct(engaged, views) },
+      { from:'Engaged', to:'CTA click', p: pct(ctaClicks, Math.max(engaged,1)) },
+      { from:'CTA click', to:'Gumroad', p: pct(gumOut, Math.max(ctaClicks,1)) },
+      { from:'Gumroad', to:'Sale', p: pct(saleCount, Math.max(gumOut,1)) }
+    ];
+    document.getElementById('conversions').innerHTML = conv.map(function(c){
+      var cls = c.p < 20 && c.p > 0 ? ' down' : '';
+      return '<span class="c' + cls + '">' + c.from + ' → ' + c.to + ' <b>' + c.p + '%</b></span>';
+    }).join('');
+  }
+
+  /* ---------- sources ---------- */
+  function renderSources(){
+    var map = {};
+    events.forEach(function(e){
+      var s = (e.source || 'unknown').toLowerCase();
+      if (!map[s]) map[s] = { views: 0, engaged: 0, cta: 0, gum: 0, total: 0 };
+      map[s].total++;
+      if (e.t === 'funnel_view') map[s].views++;
+      if (['scroll_50','video_play','cta_view'].indexOf(e.t) > -1) map[s].engaged++;
+      if (e.t === 'cta_click') map[s].cta++;
+      if (e.t === 'gumroad_out') map[s].gum++;
+    });
+    sales.forEach(function(s){ // merge sales into source map
+      var k = (s.source || 'direct').toLowerCase();
+      if (!map[k]) map[k] = { views:0, engaged:0, cta:0, gum:0, total:0, sales:0, revenue:0 };
+      map[k].sales = (map[k].sales || 0) + 1;
+      map[k].revenue = (map[k].revenue || 0) + (Number(s.amount) || 0);
+    });
+    var rows = Object.keys(map).sort(function(a,b){ return map[b].total - map[a].total; });
+    var maxTotal = Math.max.apply(null, rows.map(function(k){ return map[k].total; }).concat([1]));
+    var el = document.getElementById('sources');
+    if (!rows.length){
+      el.innerHTML = '<p class="muted">No events yet. Open index.html, click around, then come back — everything shows here instantly.</p>';
+      return;
+    }
+    el.innerHTML = '<table><thead><tr><th>Source</th><th>Views</th><th>Engaged</th><th>CTA</th><th>Gumroad</th><th>Sales</th><th>Revenue</th><th>Share</th></tr></thead><tbody>' +
+      rows.map(function(k){
+        var s = map[k];
+        var share = Math.round((s.total / maxTotal) * 100);
+        return '<tr><td><b>' + esc(k) + '</b></td>' +
+          '<td class="num">' + (s.views||0) + '</td>' +
+          '<td class="num">' + (s.engaged||0) + '</td>' +
+          '<td class="num">' + (s.cta||0) + '</td>' +
+          '<td class="num">' + (s.gum||0) + '</td>' +
+          '<td class="num">' + (s.sales||0) + '</td>' +
+          '<td class="num">$' + ((s.revenue||0)).toFixed(2) + '</td>' +
+          '<td><div class="mini-bar" style="width:90px"><i style="width:' + share + '%"></i></div></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  /* ---------- hours ---------- */
+  function renderHours(){
+    var nowMs = now();
+    var buckets = [];
+    for (var i = 23; i >= 0; i--) buckets.push(nowMs - i * 3600000);
+    var counts = buckets.map(function(b){
+      var start = b, end = b + 3600000;
+      return events.filter(function(e){ return e.ts >= start && e.ts < end; }).length;
+    });
+    var maxC = Math.max.apply(null, counts.concat([1]));
+    var el = document.getElementById('hours');
+    el.innerHTML = buckets.map(function(b, i){
+      var d = new Date(b);
+      var h = d.getHours();
+      var label = (h % 12 || 12) + (h < 12 ? 'a' : 'p');
+      var ch = counts[i];
+      return '<div class="h" title="' + label + ': ' + ch + ' events"><div class="bar' + (ch ? '' : ' zero') +
+             '" style="height:' + Math.max(ch ? 6 : 2, Math.round((ch / maxC) * 100)) + '%"></div>' +
+             '<div class="lbl">' + label + '</div></div>';
+    }).join('');
+  }
+
+  /* ---------- log ---------- */
+  var CHIPS = [
+    ['all','All'], ['funnel_view','Views'], ['video','Video'], ['scroll','Scroll'],
+    ['cta','CTA'], ['gum','Gumroad'], ['sale','Sales'], ['page_error','Errors'], ['exit','Exits']
+  ];
+  function renderChips(){
+    document.getElementById('chips').innerHTML = CHIPS.map(function(c){
+      return '<button class="chip' + (filter === c[0] ? ' on' : '') + '" data-f="' + c[0] + '">' + c[1] + '</button>';
+    }).join('');
+  }
+  function chipMatches(e){
+    if (filter === 'all') return true;
+    if (filter === 'funnel_view') return e.t === 'funnel_view';
+    if (filter === 'video') return /^video_/.test(e.t);
+    if (filter === 'scroll') return /^scroll_/.test(e.t);
+    if (filter === 'cta') return /^cta_/.test(e.t) || e.t === 'section_view';
+    if (filter === 'gum') return e.t === 'gumroad_out';
+    if (filter === 'sale') return e.t === 'sale';
+    if (filter === 'page_error') return e.t === 'page_error';
+    if (filter === 'exit') return e.t === 'exit';
+    return true;
+  }
+  function renderLog(){
+    var rows = events.filter(chipMatches).slice(-60).reverse();
+    var tb = document.querySelector('#log tbody');
+    if (!rows.length){
+      tb.innerHTML = '<tr><td colspan="4" class="muted">Nothing recorded yet.</td></tr>';
+      return;
+    }
+    tb.innerHTML = rows.map(function(e){
+      var cls = e.t === 'sale' ? 'sale' : (e.t === 'page_error' ? 'err' : (e.t === 'gumroad_out' ? 'gum' : ''));
+      var detail = [];
+      if (e.section) detail.push(e.section);
+      if (e.placement) detail.push(e.placement);
+      if (e.pct) detail.push(e.pct + '%');
+      if (e.seconds) detail.push(e.seconds + 's on page');
+      if (e.msg) detail.push(e.msg);
+      if (e.amount) detail.push('$' + e.amount + (e.note ? ' · ' + e.note : ''));
+      if (e.campaign) detail.push('campaign:' + e.campaign);
+      return '<tr><td class="muted" style="white-space:nowrap">' + fmtTime(e.ts) + '</td>' +
+        '<td><span class="evtype ' + cls + '">' + esc(e.t) + '</span></td>' +
+        '<td>' + esc(e.source || '—') + (e.medium ? ' <span class="muted">/ ' + esc(e.medium) + '</span>' : '') + '</td>' +
+        '<td class="muted">' + esc(detail.join(' · ')) + '</td></tr>';
+    }).join('');
+  }
+
+  /* ---------- sales ---------- */
+  function recordSale(){
+    var src = document.getElementById('saleSource').value;
+    var amt = parseFloat(document.getElementById('saleAmount').value);
+    var note = document.getElementById('saleNote').value.trim();
+    if (!amt || isNaN(amt) || amt <= 0){ alert('Enter an amount, e.g. 9.99'); return; }
+    var rec = { id: 's' + now() + Math.random().toString(36).slice(2,6), ts: now(),
+      source: src, amount: amt, note: note };
+    sales.push(rec);
+    saveSales();
+    pushEvent({ t: 'sale', ts: now(), sid: 'owner', source: src, amount: amt, note: note });
+    document.getElementById('saleAmount').value = '';
+    document.getElementById('saleNote').value = '';
+    renderAll();
+  }
+
+  /* ---------- export / import ---------- */
+  function download(name, content, mime){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: mime || 'application/json' }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function exportCsv(){
+    var head = 'time,event,source,medium,campaign,section,detail\n';
+    var rows = events.slice(-3000).map(function(e){
+      var d = [e.section || e.placement || e.msg || e.seconds || ''].join(' ');
+      return [fmtTime(e.ts), e.t, e.source, e.medium, e.campaign, d]
+        .map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"'; }).join(',');
+    }).join('\n');
+    download('la-reina-funnel-events.csv', head + rows, 'text/csv');
+  }
+  function exportJson(){
+    download('la-reina-funnel-export.json', JSON.stringify({ events: events, sales: sales }, null, 2));
+  }
+  function toggleImport(){
+    document.getElementById('importBox').style.display =
+      document.getElementById('importBox').style.display === 'none' ? 'block' : 'none';
+  }
+  function doImport(){
+    var txt = document.getElementById('importText').value.trim();
+    if (!txt){ alert('Paste JSON first.'); return; }
+    try {
+      var data = JSON.parse(txt);
+      var evs = Array.isArray(data) ? data : (data.events || []);
+      var sals = data.sales || [];
+      if (!evs.length && !sals.length){ alert('No events or sales found in that JSON.'); return; }
+      events = events.concat(evs).slice(-3000);
+      if (sals.length) sales = sales.concat(sals);
+      try { localStorage.setItem(KEY, JSON.stringify(events)); } catch(e){}
+      saveSales();
+      document.getElementById('importText').value = '';
+      document.getElementById('importBox').style.display = 'none';
+      renderAll();
+      alert('Imported ' + evs.length + ' events' + (sals.length ? ' and ' + sals.length + ' sales' : '') + '.');
+    } catch(e){ alert('Could not read that JSON: ' + e.message); }
+  }
+  function clearAll(){
+    if (!confirm('Delete ALL recorded events and sales from this browser? (Exports are safe if you downloaded them first.)')) return;
+    try { localStorage.removeItem(KEY); } catch(e){}
+    try { localStorage.removeItem(SKEY); } catch(e){}
+    events = []; sales = [];
+    renderAll();
+  }
+
+  /* ---------- gumroad parse ---------- */
+  function parseGumroad(){
+    var txt = document.getElementById('gumroadText').value.trim();
+    if (!txt){ alert('Paste the Gumroad API output first.'); return; }
+    var table = document.getElementById('gumroadTable');
+    try {
+      var data = JSON.parse(txt);
+      var sals = data.sales || (data.data && data.data.sales) || [];
+      if (!sals.length){ table.innerHTML = '<p class="muted">No sales found in that JSON.</p>'; return; }
+      var rev = 0, total = 0;
+      var rows = sals.map(function(s){
+        var amt = parseFloat(s.price || s.amount || 0) || 0;
+        rev += amt; total++;
+        var email = s.email || '—';
+        var date = s.created_at ? fmtTime(Date.parse(s.created_at) || now()) : '—';
+        return '<tr><td class="num">$' + amt.toFixed(2) + '</td><td class="muted">' + esc(email) + '</td><td class="muted">' + date + '</td></tr>';
+      }).join('');
+      table.innerHTML = '<p class="hint">Found <b>' + total + '</b> sales from Gumroad — <b>$' + rev.toFixed(2) + '</b> total. ' +
+        '<span class="muted">Tip: use "Record a sale" above to fold these into the funnel counts.</span></p>' +
+        '<table><thead><tr><th>Price</th><th>Buyer email</th><th>Date</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    } catch(e){
+      table.innerHTML = '<p class="muted">Could not parse that as JSON. Try pasting the raw API response.</p>';
+    }
+  }
+
+  /* ---------- bind + loop ---------- */
+  function renderAll(){
+    load();
+    renderKpis(); renderFunnel(); renderSources(); renderHours(); renderChips(); renderLog();
+    document.getElementById('refreshTime').textContent = fmtTime(now());
+  }
+  document.getElementById('btnSale').addEventListener('click', recordSale);
+  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnExportJson').addEventListener('click', exportJson);
+  document.getElementById('btnImport').addEventListener('click', toggleImport);
+  document.getElementById('btnDoImport').addEventListener('click', doImport);
+  document.getElementById('btnClear').addEventListener('click', clearAll);
+  document.getElementById('btnGumroad').addEventListener('click', parseGumroad);
+  document.getElementById('chips').addEventListener('click', function(e){
+    var f = e.target.getAttribute('data-f');
+    if (!f) return;
+    filter = f;
+    renderChips(); renderLog();
+  });
+
+  renderAll();
+  setInterval(renderAll, 3000);
+})();
+</script>
+</body>
+</html>

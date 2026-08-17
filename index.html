@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LA REINA DE LA CASA — The Offline Intelligent Planner</title>
+<meta name="description" content="The first daily planner that reads what you write and answers you back. 13 interactive sections, bilingual, offline forever, no subscription. One file. Yours forever.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<style>
+  :root{
+    --bg:#0a0906; --panel:#15110b; --panel2:#1c150c;
+    --gold:#d4af37; --gold2:#f2d27a; --gold3:#9a7426;
+    --text:#efe6d3; --muted:#a2937a; --line:rgba(212,175,55,.22);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);
+    font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(ellipse 90% 60% at 50% -10%,rgba(212,175,55,.10),transparent 60%)}
+  .wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:0 22px}
+  h1,h2,h3,.serif{font-family:Georgia,'Palatino Linotype','Times New Roman',serif}
+  .gold-text{background:linear-gradient(180deg,#f7e08a,#d4af37 55%,#a8802b);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ---------- LANGUAGE TOGGLE ---------- */
+  .lang-toggle{position:fixed;top:14px;right:14px;z-index:50;display:flex;gap:6px}
+  .lang-toggle button{background:rgba(212,175,55,.08);border:1px solid var(--line);color:var(--gold2);
+    font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;font-family:inherit;
+    transition:border-color .15s ease,background .15s ease}
+  .lang-toggle button:hover{border-color:rgba(212,175,55,.6)}
+  .lang-toggle button.active{background:linear-gradient(180deg,#f2d27a,#d4af37);color:#1a1206;border-color:transparent}
+
+  /* ---------- HERO ---------- */
+  header{text-align:center;padding:64px 0 40px}
+  .hero-logo{width:min(220px,58vw);height:auto;border-radius:18px;
+    box-shadow:0 0 60px rgba(212,175,55,.18),0 0 18px rgba(212,175,55,.10);
+    animation:rise 1s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(30px,6vw,52px);letter-spacing:.14em;margin:26px 0 6px;font-weight:700}
+  .tagline{font-size:clamp(15px,2.6vw,19px);color:var(--gold2);font-style:italic;
+    font-family:Georgia,serif;margin-bottom:30px}
+  .tagline b{color:var(--text)}
+  .cta-row{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .btn-gold{display:inline-block;background:linear-gradient(180deg,#f2d27a,#d4af37 60%,#b08a22);
+    color:#1a1206;font-weight:800;text-decoration:none;padding:17px 42px;border-radius:999px;
+    font-size:clamp(16px,2.4vw,19px);letter-spacing:.06em;box-shadow:0 6px 26px rgba(212,175,55,.35);
+    transition:transform .15s ease,box-shadow .15s ease;cursor:pointer;border:none;font-family:inherit}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 34px rgba(212,175,55,.5)}
+  .btn-gold:active{transform:translateY(0)}
+  .price-note{color:var(--muted);font-size:13.5px}
+  .price-note s{color:#6f6350}
+  .badge-line{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+  .badge{font-size:12.5px;color:var(--gold2);border:1px solid var(--line);
+    padding:7px 14px;border-radius:999px;background:rgba(212,175,55,.05)}
+
+  /* ---------- SECTIONS ---------- */
+  section{margin:46px 0}
+  .sec-head{text-align:center;margin-bottom:30px}
+  .sec-head .crown{font-size:26px;display:block;margin-bottom:6px}
+  h2{font-size:clamp(23px,4vw,32px);letter-spacing:.08em}
+  .sec-sub{color:var(--muted);font-size:14.5px;margin-top:8px}
+
+  .video-frame{max-width:860px;margin:0 auto;border-radius:16px;overflow:hidden;
+    border:1px solid var(--line);box-shadow:0 14px 50px rgba(0,0,0,.55),0 0 0 6px rgba(212,175,55,.06)}
+  video{display:block;width:100%;aspect-ratio:16/9;background:#000;cursor:pointer}
+  .video-caption{text-align:center;color:var(--muted);font-size:13.5px;margin-top:12px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:14px;padding:24px 22px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+  .card:hover{transform:translateY(-3px);border-color:rgba(212,175,55,.5);box-shadow:0 12px 30px rgba(212,175,55,.10)}
+  .card .ic{font-size:24px}
+  .card h3{margin:10px 0 6px;font-size:17.5px;letter-spacing:.03em}
+  .card p{color:var(--muted);font-size:14px}
+
+  /* ---------- PRICING ---------- */
+  .price-card{max-width:520px;margin:0 auto;text-align:center;background:
+    linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(212,175,55,.45);
+    border-radius:18px;padding:38px 30px;box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 40px rgba(212,175,55,.08)}
+  .price-card .was{color:var(--muted);font-size:15px;text-decoration:line-through}
+  .price-card .now{font-size:clamp(44px,8vw,60px);font-family:Georgia,serif;line-height:1.1;
+    margin:6px 0 2px}
+  .price-card .per{color:var(--muted);font-size:14px;margin-bottom:18px}
+  ul.includes{list-style:none;text-align:left;margin:22px auto;display:inline-block}
+  ul.includes li{color:var(--text);font-size:14.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  ul.includes li:last-child{border-bottom:none}
+  ul.includes li::before{content:"👑 ";opacity:.85}
+  .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:26px;
+    color:var(--muted);font-size:12.5px}
+  .trust span::before{content:"✓ ";color:var(--gold)}
+
+  /* ---------- LEAD CAPTURE ---------- */
+  .lead-form{max-width:480px;margin:26px auto 0;text-align:center}
+  .lead-form label{display:block;color:var(--gold2);font-size:14.5px;margin-bottom:10px;
+    font-style:italic;font-family:Georgia,serif}
+  .lead-row{display:flex;gap:8px}
+  .lead-row input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:999px;padding:12px 18px;font-size:14.5px;font-family:inherit;outline:none;min-width:0}
+  .lead-row input:focus{border-color:rgba(212,175,55,.6)}
+  .btn-sm{padding:12px 22px;font-size:14.5px}
+  .lead-ok{color:var(--gold2);font-size:14px;margin-top:12px}
+
+  /* ---------- FOOTER ---------- */
+  footer{text-align:center;padding:40px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+  footer .crown{font-size:22px;display:block;margin-bottom:8px}
+
+  /* ---------- TOAST ---------- */
+  #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);opacity:0;
+    background:linear-gradient(180deg,#f2d27a,#d4af37);color:#1a1206;font-weight:700;
+    padding:14px 26px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:99;
+    transition:transform .3s ease,opacity .3s ease;pointer-events:none;font-size:15px}
+  #toast.show{transform:translate(-50%,0);opacity:1}
+
+  @media (max-width:560px){
+    header{padding:44px 0 28px}
+    .btn-gold{width:100%;text-align:center}
+    .lang-toggle{top:10px;right:10px}
+    .lead-row{flex-direction:column}
+  }
+</style>
+<script>
+/* ============================================================
+   LA REINA DE LA CASA — funnel tracker (lightweight, vanilla)
+   Records EVERY move a visitor makes on this page and saves it
+   to localStorage so the dashboard can show performance.
+   If LR_CONFIG.endpoint is set, events also POST there.
+   ============================================================ */
+window.LR_CONFIG = {
+  gumroad: "https://maxmoney6.gumroad.com/l/la-agenda-reina",
+  /* For cross-device tracking set this to your analytics
+     endpoint (e.g. Simple Analytics). Leave null for local. */
+  endpoint: null
+};
+(function(){
+  var KEY = 'lr_funnel_events', MAX = 3000;
+  function q(name){ try { return new URLSearchParams(location.search).get(name) || ''; } catch(e){ return ''; } }
+  var session = {
+    sid: Math.random().toString(36).slice(2) + Date.now().toString(36),
+    source: q('utm_source') || q('src') || (document.referrer ? 'referral' : 'direct'),
+    medium: q('utm_medium') || (document.referrer ? 'referral' : ''),
+    campaign: q('utm_campaign') || '',
+    content: q('utm_content') || '',
+    term: q('utm_term') || '',
+    ref: document.referrer || ''
+  };
+  function track(type, extra){
+    var ev = Object.assign({ t: type, ts: Date.now(), page: 'funnel' }, session, extra || {});
+    try {
+      var arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+      arr.push(ev);
+      if (arr.length > MAX) arr = arr.slice(-MAX);
+      localStorage.setItem(KEY, JSON.stringify(arr));
+    } catch(e){}
+    if (window.LR_CONFIG && window.LR_CONFIG.endpoint) {
+      try {
+        if (navigator.sendBeacon) navigator.sendBeacon(window.LR_CONFIG.endpoint, JSON.stringify(ev));
+        else fetch(window.LR_CONFIG.endpoint, { method:'POST', body: JSON.stringify(ev), keepalive:true });
+      } catch(e){}
+    }
+    return ev;
+  }
+  window.LR = { track: track, session: session };
+
+  /* ---- run once the page elements exist ---- */
+  function whenReady(fn){
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else fn();
+  }
+
+  /* ---- page view ---- */
+  track('funnel_view');
+
+  /* ---- scroll depth (once per threshold) ---- */
+  var sent = {};
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    if (max <= 0) return;
+    var pct = Math.round((h.scrollTop / max) * 100);
+    [25, 50, 75, 100].forEach(function(t){
+      if (pct >= t && !sent[t]) { sent[t] = 1; track('scroll_' + t, { pct: pct }); }
+    });
+  }
+  window.addEventListener('scroll', function(){
+    window.requestAnimationFrame(onScroll);
+  }, { passive: true });
+
+  /* ---- DOM-dependent wiring (fires once elements exist) ---- */
+  whenReady(function(){
+    /* section views */
+    var secSent = {};
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting && !secSent[en.target.id]) {
+          secSent[en.target.id] = 1;
+          track('section_view', { section: en.target.id });
+        }
+      });
+    }, { threshold: 0.35 });
+    ['videoSection','benefits','pricing','leads','footer'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+
+    /* CTA visibility + clicks */
+    var ctaSent = false;
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting && !ctaSent) { ctaSent = true; track('cta_view'); }
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.btn-gold').forEach(function(b){ cio.observe(b); });
+
+    function makeCta(){
+      var url = window.LR_CONFIG.gumroad;
+      var sep = url.indexOf('?') > -1 ? '&' : '?';
+      url += sep + 'utm_source=' + encodeURIComponent(session.source) +
+             '&utm_medium=' + encodeURIComponent(session.medium || 'social') +
+             '&utm_campaign=' + encodeURIComponent(session.campaign || 'launch');
+      if (session.content) url += '&utm_content=' + encodeURIComponent(session.content);
+      if (session.term) url += '&utm_term=' + encodeURIComponent(session.term);
+      return url;
+    }
+    document.querySelectorAll('.btn-gold').forEach(function(b){
+      b.addEventListener('click', function(e){
+        track('cta_click', { placement: b.id || 'unknown' });
+        track('gumroad_out');
+        var toast = document.getElementById('toast');
+        toast.textContent = (window.LR_I18N && window.LR_I18N.text) ? window.LR_I18N.text('toast') : 'Opening secure checkout — you are being redirected 👑';
+        toast.classList.add('show');
+        setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+        /* let the anchor navigate naturally to the gumroad URL */
+      });
+      b.setAttribute('href', makeCta());
+    });
+
+    /* video events */
+    var vid = document.getElementById('demoVideo');
+    if (vid) {
+      var vSent = {};
+      var firstPlay = false;
+      vid.addEventListener('play', function(){ if(!firstPlay){ firstPlay = true; track('video_play'); } });
+      vid.addEventListener('timeupdate', function(){
+        if (!vid.duration) return;
+        var p = Math.round((vid.currentTime / vid.duration) * 100);
+        [25, 50, 75].forEach(function(t){
+          if (p >= t && !vSent['v' + t]) { vSent['v' + t] = 1; track('video_progress_' + t); }
+        });
+      });
+      vid.addEventListener('ended', function(){ track('video_complete'); });
+    }
+
+  });
+
+  /* ---- time on page (recorded on leave) ---- */
+  var start = Date.now();
+  function recordTime(){
+    var s = Math.round((Date.now() - start) / 1000);
+    track('exit', { seconds: s });
+  }
+  window.addEventListener('pagehide', recordTime);
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'hidden') recordTime();
+  });
+
+  /* ---- page errors (reliability) ---- */
+  window.addEventListener('error', function(e){
+    track('page_error', { msg: String(e.message || e).slice(0, 200) });
+  });
+})();
+</script>
+<script>
+/* ============================================================
+   LA REINA — bilingual i18n (vanilla, zero dependencies)
+   EN <-> ES toggle, persists to localStorage, tracks language_selected.
+   ============================================================ */
+window.LR_I18N = (function(){
+  var TX = {
+    en: {
+      title: "LA REINA DE LA CASA — The Offline Intelligent Planner",
+      tagline: "It's not an app. It's a <b>palace in one file</b>.",
+      cta_top: "Get La Reina — $9.99",
+      cta_bottom: "Get La Reina — $9.99 →",
+      price_note: "one-time payment · <s>$19</s> launch price · no subscription · no account",
+      b_offline: "Offline forever",
+      b_lang: "English · Español",
+      b_devices: "Works on phone & computer",
+      b_privacy: "Your data never leaves your device",
+      video_h: "WATCH IT TEST ITSELF",
+      video_sub: "A silent, self-running demo — the planner types its own day, and answers back in every section.",
+      video_cap: "13 sections. Zero accounts. Zero internet needed. That's the whole demo.",
+      ben_h: "WHY QUEENS LOVE IT",
+      card_beauty_h: "The Beauty",
+      card_beauty_p: "Deep black velvet and candlelight gold. It looks like a couture journal — you'll open it just to look at it.",
+      card_live_h: "Live Pages",
+      card_live_p: "Every page reads what you write and answers back — priorities, habits, budget, goals, inbox. All 13 sections alive.",
+      card_mind_h: "The Living Mind",
+      card_mind_p: "Intelligence built inside the file, not bolted on from a server. It studies your day and speaks like a trusted advisor.",
+      card_private_h: "Private by Design",
+      card_private_p: "No cloud, no account, no tracking. Your whole life stays on YOUR device, forever. Nobody else sees it, ever.",
+      card_bilingual_h: "Bilingual",
+      card_bilingual_p: "English or Español in one tap — and the planner answers back in whichever you choose.",
+      card_price_h: "One-time Price",
+      card_price_p: "$9.99 during launch, then $19. Pay once, own it forever. Free updates. On any computer and your phone.",
+      price_h: "CLAIM YOUR CROWN",
+      per: "one-time · launch price · yours forever",
+      inc1: "The complete La Reina de la Casa interactive planner",
+      inc2: "All 13 sections — planning, habits, finances, goals & more",
+      inc3: "The Living Mind that reads your day and answers back",
+      inc4: "English + Español in one file",
+      inc5: "Works offline on any computer and your phone",
+      inc6: "Instant download after checkout",
+      trust1: "Secure checkout via Gumroad",
+      trust2: "Instant download",
+      trust3: "Works on any device",
+      lead_h: "STAY IN THE LOOP",
+      lead_sub: "Launch news, drops and specials — no spam, ever.",
+      lead_label: "Join the Reina list — launch news, drops & specials.",
+      lead_ph: "you@email.com",
+      lead_btn: "Join",
+      lead_ok: "You're on the list 👑",
+      lead_err: "Please enter a valid email.",
+      foot1: "LA REINA DE LA CASA · Daily Interactive Planner",
+      foot2: "Crafted with care by MAXMONEYSIX · © 2026",
+      toast: "Opening secure checkout — you are being redirected 👑"
+    },
+    es: {
+      title: "LA REINA DE LA CASA — La Agenda Inteligente Offline",
+      tagline: "No es una app. Es un <b>palacio en un solo archivo</b>.",
+      cta_top: "Consigue La Reina — $9.99",
+      cta_bottom: "Consigue La Reina — $9.99 →",
+      price_note: "pago único · <s>$19</s> precio de lanzamiento · sin suscripción · sin cuenta",
+      b_offline: "Offline para siempre",
+      b_lang: "Inglés · Español",
+      b_devices: "Funciona en teléfono y computadora",
+      b_privacy: "Tus datos nunca salen de tu dispositivo",
+      video_h: "VERLA TRABAJAR SOLA",
+      video_sub: "Una demo silenciosa que se ejecuta sola — la agenda escribe su propio día y responde en cada sección.",
+      video_cap: "13 secciones. Cero cuentas. Cero internet. Esa es toda la demo.",
+      ben_h: "POR QUÉ LA AMAN LAS REINAS",
+      card_beauty_h: "La Belleza",
+      card_beauty_p: "Terciopelo negro profundo y oro a la luz de las velas. Parece un diario de alta costura — lo abrirás solo para mirarlo.",
+      card_live_h: "Páginas Vivas",
+      card_live_p: "Cada página lee lo que escribes y te responde — prioridades, hábitos, presupuesto, metas, bandeja de entrada. Las 13 secciones vivas.",
+      card_mind_h: "La Mente Viva",
+      card_mind_p: "Inteligencia construida dentro del archivo, no pegada desde un servidor. Estudia tu día y te habla como un asesor de confianza.",
+      card_private_h: "Privada por Diseño",
+      card_private_p: "Sin nube, sin cuenta, sin rastreo. Toda tu vida permanece en TU dispositivo, para siempre. Nadie más la ve, nunca.",
+      card_bilingual_h: "Bilingüe",
+      card_bilingual_p: "Inglés o Español con un toque — y la agenda responde en el idioma que elijas.",
+      card_price_h: "Precio Único",
+      card_price_p: "$9.99 durante el lanzamiento, luego $19. Paga una vez, es tuyo para siempre. Actualizaciones gratis. En cualquier computadora y tu teléfono.",
+      price_h: "RECLAMA TU CORONA",
+      per: "pago único · precio de lanzamiento · tuyo para siempre",
+      inc1: "La agenda interactiva completa de La Reina de la Casa",
+      inc2: "Las 13 secciones — planificación, hábitos, finanzas, metas y más",
+      inc3: "La Mente Viva que lee tu día y te responde",
+      inc4: "Inglés + Español en un solo archivo",
+      inc5: "Funciona offline en cualquier computadora y tu teléfono",
+      inc6: "Descarga instantánea después del pago",
+      trust1: "Pago seguro a través de Gumroad",
+      trust2: "Descarga instantánea",
+      trust3: "Funciona en cualquier dispositivo",
+      lead_h: "MANTENTE AL TANTO",
+      lead_sub: "Noticias de lanzamiento, novedades y ofertas especiales — sin spam, nunca.",
+      lead_label: "Únete a la lista de La Reina — noticias, novedades y ofertas especiales.",
+      lead_ph: "tu@email.com",
+      lead_btn: "Unirme",
+      lead_ok: "Estás en la lista 👑",
+      lead_err: "Ingresa un correo válido.",
+      foot1: "LA REINA DE LA CASA · Agenda Interactiva Diaria",
+      foot2: "Hecha con cariño por MAXMONEYSIX · © 2026",
+      toast: "Abriendo el pago seguro — te estamos redirigiendo 👑"
+    }
+  };
+  var KEY = 'lr-lang';
+
+  function current(){
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved === 'en' || saved === 'es') return saved;
+      if ((navigator.language || '').toLowerCase().indexOf('es') === 0) return 'es';
+    } catch(e){}
+    return 'en';
+  }
+
+  var lang = current();
+
+  function apply(l, userAction){
+    lang = (l === 'es') ? 'es' : 'en';
+    var t = TX[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    var els = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < els.length; i++){
+      var el = els[i];
+      var k = el.getAttribute('data-i18n');
+      if (t[k] !== undefined) el.innerHTML = t[k];
+    }
+    var en = document.getElementById('langEN');
+    var es = document.getElementById('langES');
+    if (en) en.classList.toggle('active', lang === 'en');
+    if (es) es.classList.toggle('active', lang === 'es');
+    try { localStorage.setItem(KEY, lang); } catch(e){}
+    if (userAction && window.LR && window.LR.track) {
+      window.LR.track('language_selected', { lang: lang });
+    }
+  }
+
+  function init(){
+    var en = document.getElementById('langEN');
+    var es = document.getElementById('langES');
+    if (en) en.addEventListener('click', function(){ apply('en', true); });
+    if (es) es.addEventListener('click', function(){ apply('es', true); });
+
+    var form = document.getElementById('leadForm');
+    if (form) form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var input = document.getElementById('leadEmail');
+      var okEl = document.getElementById('leadOk');
+      var errEl = document.getElementById('leadErr');
+      var email = (input && input.value || '').trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      if (!valid){
+        if (errEl){ errEl.hidden = false; errEl.textContent = TX[lang].lead_err; }
+        if (input) input.focus();
+        return;
+      }
+      if (errEl) errEl.hidden = true;
+      try {
+        var leads = JSON.parse(localStorage.getItem('lr_leads') || '[]');
+        leads.push({ email: email, ts: Date.now(), lang: lang });
+        localStorage.setItem('lr_leads', JSON.stringify(leads));
+      } catch(e){}
+      if (window.LR && window.LR.track) window.LR.track('lead_capture', { lang: lang });
+      if (form) form.hidden = true;
+      if (okEl){ okEl.hidden = false; okEl.textContent = TX[lang].lead_ok; }
+    });
+
+    apply(lang, false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  return {
+    apply: apply,
+    lang: function(){ return lang; },
+    text: function(k){ return (TX[lang] && TX[lang][k]) ? TX[lang][k] : k; }
+  };
+})();
+</script>
+</head>
+<body>
+
+<div class="lang-toggle" role="group" aria-label="Language / Idioma">
+  <button id="langEN" aria-label="Switch to English">EN</button>
+  <button id="langES" aria-label="Cambiar a Español">ES</button>
+</div>
+
+<header id="hero">
+  <div class="wrap">
+    <img class="hero-logo" src="assets/logo.png" alt="LA REINA DE LA CASA — black & gold crown logo" width="1254" height="1254">
+    <h1 class="gold-text">LA REINA DE LA CASA</h1>
+    <p class="tagline" data-i18n="tagline">It's not an app. It's a <b>palace in one file</b>.</p>
+    <div class="cta-row">
+      <a class="btn-gold" id="buyTop" data-i18n="cta_top">Get La Reina — $9.99</a>
+      <div class="price-note" data-i18n="price_note">one-time payment · <s>$19</s> launch price · no subscription · no account</div>
+      <div class="badge-line">
+        <span class="badge" data-i18n="b_offline">Offline forever</span>
+        <span class="badge" data-i18n="b_lang">English · Español</span>
+        <span class="badge" data-i18n="b_devices">Works on phone & computer</span>
+        <span class="badge" data-i18n="b_privacy">Your data never leaves your device</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="videoSection">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="crown">👑</span>
+      <h2 class="gold-text" data-i18n="video_h">WATCH IT TEST ITSELF</h2>
+      <p class="sec-sub" data-i18n="video_sub">A silent, self-running demo — the planner types its own day, and answers back in every section.</p>
+    </div>
+    <div class="video-frame">
+      <video id="demoVideo" controls preload="metadata" playsinline poster="assets/poster.jpg">
+        <source src="assets/la-reina-demo-landscape-FINAL.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="video-caption" data-i18n="video_cap">13 sections. Zero accounts. Zero internet needed. That's the whole demo.</p>
+  </div>
+</section>
+
+<section id="benefits">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="crown">✨</span>
+      <h2 class="gold-text" data-i18n="ben_h">WHY QUEENS LOVE IT</h2>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="ic">👑</span><h3 data-i18n="card_beauty_h">The Beauty</h3>
+        <p data-i18n="card_beauty_p">Deep black velvet and candlelight gold. It looks like a couture journal — you'll open it just to look at it.</p></div>
+      <div class="card"><span class="ic">✨</span><h3 data-i18n="card_live_h">Live Pages</h3>
+        <p data-i18n="card_live_p">Every page reads what you write and answers back — priorities, habits, budget, goals, inbox. All 13 sections alive.</p></div>
+      <div class="card"><span class="ic">🧠</span><h3 data-i18n="card_mind_h">The Living Mind</h3>
+        <p data-i18n="card_mind_p">Intelligence built inside the file, not bolted on from a server. It studies your day and speaks like a trusted advisor.</p></div>
+      <div class="card"><span class="ic">🔒</span><h3 data-i18n="card_private_h">Private by Design</h3>
+        <p data-i18n="card_private_p">No cloud, no account, no tracking. Your whole life stays on YOUR device, forever. Nobody else sees it, ever.</p></div>
+      <div class="card"><span class="ic">🌎</span><h3 data-i18n="card_bilingual_h">Bilingual</h3>
+        <p data-i18n="card_bilingual_p">English or Español in one tap — and the planner answers back in whichever you choose.</p></div>
+      <div class="card"><span class="ic">💎</span><h3 data-i18n="card_price_h">One-time Price</h3>
+        <p data-i18n="card_price_p">$9.99 during launch, then $19. Pay once, own it forever. Free updates. On any computer and your phone.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="crown">💛</span>
+      <h2 class="gold-text" data-i18n="price_h">CLAIM YOUR CROWN</h2>
+    </div>
+    <div class="price-card">
+      <div class="was">$19.00</div>
+      <div class="now gold-text">$9.99</div>
+      <div class="per" data-i18n="per">one-time · launch price · yours forever</div>
+      <ul class="includes">
+        <li data-i18n="inc1">The complete La Reina de la Casa interactive planner</li>
+        <li data-i18n="inc2">All 13 sections — planning, habits, finances, goals & more</li>
+        <li data-i18n="inc3">The Living Mind that reads your day and answers back</li>
+        <li data-i18n="inc4">English + Español in one file</li>
+        <li data-i18n="inc5">Works offline on any computer and your phone</li>
+        <li data-i18n="inc6">Instant download after checkout</li>
+      </ul>
+      <a class="btn-gold" id="buyBottom" data-i18n="cta_bottom">Get La Reina — $9.99 →</a>
+      <div class="trust">
+        <span data-i18n="trust1">Secure checkout via Gumroad</span>
+        <span data-i18n="trust2">Instant download</span>
+        <span data-i18n="trust3">Works on any device</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="leads">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="crown">💌</span>
+      <h2 class="gold-text" data-i18n="lead_h">STAY IN THE LOOP</h2>
+      <p class="sec-sub" data-i18n="lead_sub">Launch news, drops and specials — no spam, ever.</p>
+    </div>
+    <form id="leadForm" class="lead-form" novalidate>
+      <label for="leadEmail" data-i18n="lead_label">Join the Reina list — launch news, drops & specials.</label>
+      <div class="lead-row">
+        <input type="email" id="leadEmail" name="email" placeholder="you@email.com" required aria-label="Email address">
+        <button type="submit" class="btn-gold btn-sm" data-i18n="lead_btn">Join</button>
+      </div>
+      <p class="lead-ok" id="leadErr" hidden></p>
+      <p class="lead-ok" id="leadOk" hidden data-i18n="lead_ok">You're on the list 👑</p>
+    </form>
+  </div>
+</section>
+
+<footer id="footer">
+  <div class="wrap">
+    <span class="crown">👑</span>
+    <span data-i18n="foot1">LA REINA DE LA CASA · Daily Interactive Planner</span><br>
+    <span data-i18n="foot2">Crafted with care by MAXMONEYSIX · © 2026</span>
+  </div>
+</footer>
+
+<div id="toast" role="status"></div>
+</body>
+</html>
